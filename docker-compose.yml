@@ -1,0 +1,21 @@
+services:
+  fer-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: facial-emotion-recognition-api
+    ports:
+      - "8000:8000"
+    environment:
+      FER_MODEL_PATH: models/fer2013_cnn.keras
+      FER_CASCADE_PATH: models/haarcascade_frontalface_default.xml
+      FER_LOG_LEVEL: INFO
+      FER_HOST: 0.0.0.0
+      FER_PORT: 8000
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

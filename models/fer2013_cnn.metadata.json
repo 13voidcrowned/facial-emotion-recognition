@@ -1,0 +1,30 @@
+{
+  "model_name": "fer2013-cnn",
+  "architecture": "cnn",
+  "version": "1.0.0",
+  "input_shape": [
+    48,
+    48,
+    1
+  ],
+  "color_mode": "grayscale",
+  "normalization": "unit_scale",
+  "class_names": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "dataset": "FER2013",
+  "metrics": {
+    "fer2013_test_accuracy": 0.570632,
+    "fer2013_test_macro_f1": 0.543855,
+    "fer2013_test_weighted_f1": 0.563915
+  },
+  "source_artifact": "fer2013_live_ready.h5",
+  "sha256": "81701b32e265902f9e9986349ec2c7762b71262cc9018a3632903d142b04e841",
+  "created_at": "2026-12-18T01:37:52.928049+00:00"
+}

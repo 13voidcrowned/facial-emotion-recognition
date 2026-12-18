@@ -1,0 +1,30 @@
+{
+  "model_name": "fer2013-mobilenetv2",
+  "architecture": "mobilenetv2",
+  "version": "1.0.0",
+  "input_shape": [
+    96,
+    96,
+    3
+  ],
+  "color_mode": "rgb",
+  "normalization": "embedded",
+  "class_names": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "dataset": "FER2013",
+  "metrics": {
+    "fer2013_test_accuracy": 0.561716,
+    "fer2013_test_macro_f1": 0.499748,
+    "fer2013_test_weighted_f1": 0.553498
+  },
+  "source_artifact": "emotion_mobilenetv2_live_ready.h5",
+  "sha256": "49582c42ac23e95512a11f1a262c71c111211befeff1cd9c1f3bf0503f7917ae",
+  "created_at": "2026-12-18T01:38:41.194503+00:00"
+}

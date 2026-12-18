@@ -1,0 +1,40 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+miniproject_venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & IDE configs
+.env
+.env.local
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Datasets (download locally via Kaggle / dataset instructions)
+FER2013/
+fer2013/
+Balanced RAF-DB Dataset (75x75) grayscale/
+data/raw/
+data/processed/
+
+# Local training runs & legacy raw checkpoints
+artifacts/
+*.h5
+!models/*.keras
+!models/*.metadata.json
+!models/*.eval.json
+!models/haarcascade_frontalface_default.xml

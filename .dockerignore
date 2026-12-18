@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+miniproject_venv
+.idea
+.vscode
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+FER2013
+Balanced RAF-DB Dataset (75x75) grayscale
+artifacts
+notebooks
+tests
+*.h5

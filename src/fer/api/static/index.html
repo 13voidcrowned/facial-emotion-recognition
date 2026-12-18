@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facial Emotion Recognition Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b2e;
+      --panel-alt: #19233c;
+      --border: #273456;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --good: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162241, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--good);
+      box-shadow: 0 0 8px var(--good);
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 18px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 28px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--panel-alt);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: #1c2b4b;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin: 14px 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    }
+    .btn.secondary {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stage {
+      position: relative;
+      background: #070b15;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas, video {
+      max-width: 100%;
+      max-height: 460px;
+      display: block;
+    }
+    .hidden { display: none !important; }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; text-transform: capitalize; }
+    .bars { display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: grid; grid-template-columns: 82px 1fr 56px; align-items: center; gap: 10px; font-size: 0.88rem; }
+    .bar-track { height: 10px; background: #0a1020; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+    .empty-msg { color: var(--muted); font-size: 0.92rem; text-align: center; padding: 36px 12px; }
+    footer { margin-top: 22px; color: var(--muted); font-size: 0.82rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Facial Emotion Recognition Studio</h1>
+        <p class="subtitle">Real-time 7-class facial expression inference via OpenCV Haar cascade &amp; TensorFlow</p>
+      </div>
+      <div class="badge" id="model-badge">
+        <span class="dot"></span>
+        <span id="model-badge-text">Connecting to API...</span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-upload" type="button">Image Upload</button>
+      <button class="tab-btn" id="tab-webcam" type="button">Live Webcam</button>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div id="upload-panel">
+          <div class="dropzone" id="dropzone">
+            <strong>Drop a portrait image here</strong> or click to browse (JPEG, PNG, WEBP)
+            <input type="file" id="file-input" accept="image/*" class="hidden" />
+          </div>
+          <div class="controls">
+            <label><input type="checkbox" id="opt-multiface" checked /> Multi-face detection</label>
+            <label><input type="checkbox" id="opt-fallback" /> Fallback full image (for 48&times;48 crops)</label>
+          </div>
+        </div>
+
+        <div id="webcam-panel" class="hidden">
+          <div class="controls">
+            <button class="btn" id="btn-start-cam" type="button">Start Webcam</button>
+            <button class="btn secondary" id="btn-stop-cam" type="button" disabled>Stop Webcam</button>
+            <span id="cam-status">Idle</span>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="empty-msg" id="stage-placeholder">Upload an image or start webcam to visualize emotion predictions.</div>
+          <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="overlay-canvas" class="hidden"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Dominant</div>
+            <div class="stat-value" id="stat-emotion">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Confidence</div>
+            <div class="stat-value" id="stat-conf">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Faces / Latency</div>
+            <div class="stat-value" id="stat-latency">-</div>
+          </div>
+        </div>
+
+        <h3 style="margin: 8px 0 14px; font-size: 0.96rem;">Primary Face Probabilities</h3>
+        <div class="bars" id="prob-bars">
+          <div class="empty-msg">No prediction yet.</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>Canonical classes: angry, disgust, fear, happy, neutral, sad, surprise</span>
+      <span><a href="/docs" target="_blank" rel="noopener">OpenAPI Docs (/docs)</a> &middot; <a href="/health" target="_blank" rel="noopener">Health (/health)</a></span>
+    </footer>
+  </div>
+
+  <script>
+    const COLORS = {
+      angry: "#ff3b30",
+      disgust: "#43c454",
+      fear: "#a85cd6",
+      happy: "#ffd42d",
+      neutral: "#e6e0dc",
+      sad: "#3882f5",
+      surprise: "#ffa500",
+    };
+
+    const badgeText = document.getElementById("model-badge-text");
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("file-input");
+    const canvas = document.getElementById("overlay-canvas");
+    const ctx = canvas.getContext("2d");
+    const video = document.getElementById("webcam-video");
+    const placeholder = document.getElementById("stage-placeholder");
+    const probBars = document.getElementById("prob-bars");
+    const statEmotion = document.getElementById("stat-emotion");
+    const statConf = document.getElementById("stat-conf");
+    const statLatency = document.getElementById("stat-latency");
+
+    const tabUpload = document.getElementById("tab-upload");
+    const tabWebcam = document.getElementById("tab-webcam");
+    const uploadPanel = document.getElementById("upload-panel");
+    const webcamPanel = document.getElementById("webcam-panel");
+    const btnStartCam = document.getElementById("btn-start-cam");
+    const btnStopCam = document.getElementById("btn-stop-cam");
+    const camStatus = document.getElementById("cam-status");
+
+    let stream = null;
+    let camTimer = null;
+    let inFlight = false;
+
+    async function loadInfo() {
+      try {
+        const res = await fetch("/api/v1/info");
+        if (!res.ok) throw new Error("API unavailable");
+        const info = await res.json();
+        const acc = info.metrics?.fer2013_test_accuracy
+          ? ` | FER2013 Acc: ${(info.metrics.fer2013_test_accuracy * 100).toFixed(1)}%`
+          : "";
+        badgeText.textContent = `${info.model_name} (${info.input_shape.join("x")})${acc}`;
+      } catch {
+        badgeText.textContent = "Model loading or unavailable";
+      }
+    }
+
+    function renderStats(data) {
+      statLatency.textContent = `${data.faces_detected} / ${data.latency_ms.toFixed(1)} ms`;
+      if (!data.faces || data.faces.length === 0) {
+        statEmotion.textContent = "None";
+        statConf.textContent = "-";
+        probBars.innerHTML = '<div class="empty-msg">No face detected in frame.</div>';
+        return;
+      }
+
+      const primary = data.faces[0];
+      statEmotion.textContent = primary.emotion;
+      statEmotion.style.color = COLORS[primary.emotion] || "#e8eefc";
+      statConf.textContent = `${(primary.confidence * 100).toFixed(1)}%`;
+
+      const sorted = Object.entries(primary.probabilities).sort((a, b) => b[1] - a[1]);
+      probBars.innerHTML = sorted.map(([emo, prob]) => `
+        <div class="bar-row">
+          <span style="text-transform:capitalize">${emo}</span>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${(prob * 100).toFixed(1)}%; background:${COLORS[emo] || "#38bdf8"}"></div>
+          </div>
+          <span style="text-align:right; color:var(--muted)">${(prob * 100).toFixed(1)}%</span>
+        </div>
+      `).join("");
+    }
+
+    function drawBoxes(source, faces) {
+      const w = source.videoWidth || source.naturalWidth || source.width;
+      const h = source.videoHeight || source.naturalHeight || source.height;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(source, 0, 0, w, h);
+
+      for (const face of faces) {
+        const { x, y, width, height } = face.bbox;
+        const color = COLORS[face.emotion] || "#38bdf8";
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(2, Math.round(w / 240));
+        ctx.strokeRect(x, y, width, height);
+
+        const label = `${face.emotion} ${(face.confidence * 100).toFixed(1)}%`;
+        ctx.font = "600 15px sans-serif";
+        const textW = ctx.measureText(label).width + 12;
+        const boxY = Math.max(0, y - 24);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, boxY, textW, 24);
+        ctx.fillStyle = "#0b1020";
+        ctx.fillText(label, x + 6, boxY + 17);
+      }
+
+      placeholder.classList.add("hidden");
+      canvas.classList.remove("hidden");
+    }
+
+    async function predictBlob(blob, sourceEl) {
+      const formData = new FormData();
+      formData.append("file", blob, "frame.jpg");
+      const multi = document.getElementById("opt-multiface").checked;
+      const fallback = document.getElementById("opt-fallback").checked;
+      const res = await fetch(`/api/v1/predict?multi_face=${multi}&fallback_full_image=${fallback}`, {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || "Prediction failed");
+      }
+      const data = await res.json();
+      drawBoxes(sourceEl, data.faces);
+      renderStats(data);
+    }
+
+    function handleImageFile(file) {
+      if (!file) return;
+      const img = new Image();
+      img.onload = async () => {
+        try {
+          await predictBlob(file, img);
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          URL.revokeObjectURL(img.src);
+        }
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    dropzone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      handleImageFile(e.dataTransfer.files[0]);
+    });
+
+    function stopWebcam() {
+      if (camTimer) { clearInterval(camTimer); camTimer = null; }
+      if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+      video.classList.add("hidden");
+      btnStartCam.disabled = false;
+      btnStopCam.disabled = true;
+      camStatus.textContent = "Stopped";
+    }
+
+    btnStartCam.addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
+        await video.play();
+        btnStartCam.disabled = true;
+        btnStopCam.disabled = false;
+        camStatus.textContent = "Running";
+        const captureCanvas = document.createElement("canvas");
+        const captureCtx = captureCanvas.getContext("2d");
+
+        camTimer = setInterval(() => {
+          if (inFlight || video.readyState < 2) return;
+          inFlight = true;
+          captureCanvas.width = video.videoWidth;
+          captureCanvas.height = video.videoHeight;
+          captureCtx.drawImage(video, 0, 0);
+          captureCanvas.toBlob(async (blob) => {
+            try {
+              if (blob) await predictBlob(blob, video);
+            } catch (err) {
+              camStatus.textContent = err.message;
+            } finally {
+              inFlight = false;
+            }
+          }, "image/jpeg", 0.85);
+        }, 180);
+      } catch (err) {
+        camStatus.textContent = `Camera error: ${err.message}`;
+      }
+    });
+
+    btnStopCam.addEventListener("click", stopWebcam);
+
+    tabUpload.addEventListener("click", () => {
+      stopWebcam();
+      tabUpload.classList.add("active");
+      tabWebcam.classList.remove("active");
+      uploadPanel.classList.remove("hidden");
+      webcamPanel.classList.add("hidden");
+    });
+
+    tabWebcam.addEventListener("click", () => {
+      tabWebcam.classList.add("active");
+      tabUpload.classList.remove("active");
+      webcamPanel.classList.remove("hidden");
+      uploadPanel.classList.add("hidden");
+    });
+
+    loadInfo();
+  </script>
+</body>
+</html>
